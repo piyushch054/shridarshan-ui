@@ -11,7 +11,7 @@ const slides = [
   { src: bridalIvory, alt: "Woman in ivory wearing gold and emerald jewellery" },
 ];
 
-function Decorations() {
+export function Decorations() {
   return (
     <>
       <img src={sideLeaves} alt="" className="pointer-events-none absolute right-0 top-0 w-[165px]" />
@@ -23,7 +23,7 @@ function Decorations() {
   );
 }
 
-function TrustIcon({ type }) {
+export function TrustIcon({ type }) {
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round" };
   if (type === "diamond") {
     return <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true" {...common}><path d="M6 3h12l4 6-10 12L2 9l4-6ZM2 9h20M12 21 8 9l4-6 4 6-4 12Z" /></svg>;
@@ -34,11 +34,8 @@ function TrustIcon({ type }) {
   return <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" aria-hidden="true" {...common}><circle cx="12" cy="7" r="3" /><path d="M7.5 13.5c-1.5.7-2.5 1.8-2.5 3.2 0 2.1 3.1 3.8 7 3.8s7-1.7 7-3.8c0-1.4-1-2.5-2.5-3.2M9 13c.3 2 1.3 3.4 3 4 1.7-.6 2.7-2 3-4M7.5 10.5C6 9.5 6.5 6 8.5 5M16.5 10.5c1.5-1 1-4.5-1-5" /></svg>;
 }
 
-export default function ShridarshanSignIn() {
-  const [activeTab, setActiveTab] = useState("signin");
-  const [mobileNumber, setMobileNumber] = useState("");
+export function JewellerySlideshow({ desktopWidth = "lg:w-1/2" }) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [message, setMessage] = useState("");
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -47,7 +44,35 @@ export default function ShridarshanSignIn() {
     return () => clearTimeout(timer);
   }, [currentSlide]);
 
+  return (
+    <div className={`slideshow-panel relative flex min-h-0 flex-1 items-center justify-center p-[11px] lg:flex-none ${desktopWidth}`}>
+      <div className="slideshow-card relative h-full w-full overflow-hidden rounded-[18px]">
+        {slides.map((slide, index) => (
+          <div key={slide.src} className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 motion-reduce:transition-none ${currentSlide === index ? "opacity-100" : "opacity-0"}`}>
+            <img src={slide.src} alt="" aria-hidden="true" className="absolute -inset-8 h-[calc(100%+4rem)] w-[calc(100%+4rem)] max-w-none object-cover object-center blur-xl" />
+            <img src={slide.src} alt={slide.alt} aria-hidden={currentSlide !== index} className="slideshow-photo relative h-full w-full object-contain object-center" />
+          </div>
+        ))}
+        <div className="absolute bottom-[22px] left-1/2 flex -translate-x-1/2 gap-[4px]" aria-label="Image slides">
+          {slides.map((slide, index) => (
+            <button key={slide.src} type="button" onClick={() => setCurrentSlide(index)} aria-label={`Show slide ${index + 1}`} aria-pressed={currentSlide === index} className={`h-[9px] w-[15px] rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${currentSlide === index ? "bg-white" : "bg-white/35 hover:bg-white/70"}`} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ShridarshanSignIn({ initialMobileNumber = "", onCreateAccount }) {
+  const [activeTab, setActiveTab] = useState("signin");
+  const [mobileNumber, setMobileNumber] = useState(initialMobileNumber);
+  const [message, setMessage] = useState("");
+
   function changeTab(tab) {
+    if (tab === "signup" && typeof onCreateAccount === "function") {
+      onCreateAccount(mobileNumber);
+      return;
+    }
     setActiveTab(tab);
     setMessage("");
   }
@@ -63,21 +88,7 @@ export default function ShridarshanSignIn() {
 
   return (
     <main className="login-page relative flex h-[100dvh] flex-col overflow-clip bg-[#fdf4e9] text-[#660033] lg:flex-row">
-      <div className="slideshow-panel relative flex min-h-0 flex-1 items-center justify-center p-[11px] lg:w-1/2 lg:flex-none">
-        <div className="slideshow-card relative h-full w-full overflow-hidden rounded-[18px]">
-          {slides.map((slide, index) => (
-            <div key={slide.src} className={`absolute inset-0 flex items-center justify-center transition-opacity duration-500 motion-reduce:transition-none ${currentSlide === index ? "opacity-100" : "opacity-0"}`}>
-              <img src={slide.src} alt="" aria-hidden="true" className="absolute -inset-8 h-[calc(100%+4rem)] w-[calc(100%+4rem)] max-w-none object-cover object-center blur-xl" />
-              <img src={slide.src} alt={slide.alt} aria-hidden={currentSlide !== index} className="slideshow-photo relative h-full w-full object-contain object-center" />
-            </div>
-          ))}
-          <div className="absolute bottom-[22px] left-1/2 flex -translate-x-1/2 gap-[4px]" aria-label="Image slides">
-            {slides.map((slide, index) => (
-              <button key={slide.src} type="button" onClick={() => setCurrentSlide(index)} aria-label={`Show slide ${index + 1}`} aria-pressed={currentSlide === index} className={`h-[9px] w-[15px] rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${currentSlide === index ? "bg-white" : "bg-white/35 hover:bg-white/70"}`} />
-            ))}
-          </div>
-        </div>
-      </div>
+      <JewellerySlideshow />
 
       <section className="auth-panel relative flex w-full shrink-0 items-center justify-center px-6 pb-12 pt-8 sm:px-12 lg:w-1/2 lg:px-8 lg:py-12">
         <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -85,7 +96,7 @@ export default function ShridarshanSignIn() {
         </div>
         <div className="auth-content relative z-10 w-full max-w-[485px] lg:-translate-x-[27px] lg:-translate-y-[9px]">
           <div className="brand-block mb-[52px] flex flex-col items-center text-center">
-            <img src={brandReference} alt="Shridarshan Jewellers" className="brand-reference w-[250px] lg:translate-x-[5px]" />
+            <a href="#home" aria-label="Shridarshan Jewellers home"><img src={brandReference} alt="Shridarshan Jewellers" className="brand-reference w-[250px] lg:translate-x-[5px]" /></a>
           </div>
 
           <h1 className="display-heading mb-[52px] text-[44px] leading-none sm:text-[52px]">

@@ -2,6 +2,12 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Shridarshan pages
+
+The home page uses `MainLayout` to share `Navbar` and `Footer`, with the page content in `pages/Home.jsx`. The account icon opens the existing sign-in flow; the brand logo on the account screens returns home. Navigation between the home and account screens uses URL fragments.
+
+Home-page product images and prices are illustrative previews derived from the supplied design. Registration, product details, wishlist, shopping bag, story videos, newsletter subscriptions and footer social links are not connected to services. The savings calculator is an illustrative estimate, not a live gold price or investment projection.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
