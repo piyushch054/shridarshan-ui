@@ -4,6 +4,8 @@ import ShridarshanCreateAccount from "./ShridarshanCreateAccount";
 import MainLayout from "./layouts/MainLayout";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
+import HoverProduct from "./pages/HoverProduct";
+import VideoDropzone from "./pages/VideoDropzone";
 import AboutUs from "./pages/AboutUs";
 import ProductCollection from "./pages/ProductCollection";
 import JewelleryGuide from "./pages/JewelleryGuide";
@@ -12,6 +14,9 @@ import ContactUs from "./pages/ContactUs";
 import Gift from "./pages/Gift";
 import Wishlist from "./pages/Wishlist";
 import Bag from "./pages/Bag";
+import Checkout from "./pages/Checkout";
+import OrderConfirmation from "./pages/OrderConfirmation";
+import Profile from "./pages/Profile";
 import { WishlistProvider } from "./components/WishlistContext";
 import { BagProvider } from "./components/BagContext";
 
@@ -19,6 +24,8 @@ function screenFromHash() {
   if (window.location.hash === "#sign-in") return "signin";
   if (window.location.hash === "#create-account") return "signup";
   if (window.location.hash === "#product-detail") return "product";
+  if (window.location.hash === "#hover-product") return "hoverProduct";
+  if (window.location.hash === "#video-dropzone") return "videoDropzone";
   if (window.location.hash === "#about-us") return "about";
   if (window.location.hash === "#product-collection") return "collection";
   if (window.location.hash === "#jewellery-guide") return "jewelleryGuide";
@@ -27,6 +34,9 @@ function screenFromHash() {
   if (window.location.hash === "#gifting") return "gifting";
   if (window.location.hash === "#wishlist") return "wishlist";
   if (window.location.hash === "#bag") return "bag";
+  if (window.location.hash === "#checkout") return "checkout";
+  if (window.location.hash === "#order-confirmation") return "orderConfirmation";
+  if (window.location.hash === "#profile" || window.location.hash === "#my-orders" || window.location.hash === "#manage-address") return "profile";
   return "home";
 }
 
@@ -47,7 +57,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const titles = { signin: "Sign in", signup: "Create account", product: "Product details", about: "About us", collection: "Product collection", jewelleryGuide: "Jewellery guide", services: "Our services", contactUs: "Contact us", gifting: "Gifting", wishlist: "Wishlist", bag: "Shopping bag" };
+    const titles = { signin: "Sign in", signup: "Create account", product: "Product details", hoverProduct: "Product quick view", videoDropzone: "Video upload preview", about: "About us", collection: "Product collection", jewelleryGuide: "Jewellery guide", services: "Our services", contactUs: "Contact us", gifting: "Gifting", wishlist: "Wishlist", bag: "Shopping bag", checkout: "Checkout", orderConfirmation: "Order confirmation preview", profile: "My account" };
     document.title = screen === "home" ? "Shridarshan Jewellers" : `Shridarshan Jewellers | ${titles[screen]}`;
   }, [screen]);
 
@@ -64,6 +74,12 @@ function AppContent() {
   }
   if (screen === "product") {
     return <ProductDetail />;
+  }
+  if (screen === "hoverProduct") {
+    return <HoverProduct />;
+  }
+  if (screen === "videoDropzone") {
+    return <VideoDropzone />;
   }
   if (screen === "about") {
     return <AboutUs />;
@@ -88,6 +104,15 @@ function AppContent() {
   }
   if (screen === "bag") {
     return <Bag />;
+  }
+  if (screen === "checkout") {
+    return <Checkout />;
+  }
+  if (screen === "orderConfirmation") {
+    return <OrderConfirmation />;
+  }
+  if (screen === "profile") {
+    return <Profile />;
   }
   return <MainLayout><Home /></MainLayout>;
 }

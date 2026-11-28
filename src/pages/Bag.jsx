@@ -3,23 +3,15 @@ import MainLayout from "../layouts/MainLayout";
 import OurPromise from "../components/OurPromise";
 import { useBag } from "../components/BagContext";
 import { useWishlist } from "../components/WishlistContext";
-import { photos, products } from "./ProductCollection";
-
-const formatPrice = (amount) => `₹${amount.toLocaleString("en-IN")}`;
-
-function productFor(id) {
-  const product = typeof id === "string" ? products[0] : products.find((item) => item.image === id);
-  if (!product) throw new Error(`Unknown bag product: ${id}`);
-  return product;
-}
+import { photos } from "./ProductCollection";
+import { bagProductName, formatPrice, getBagTotals, productFor } from "../bagData";
 
 export default function Bag() {
   const { bag, setBag } = useBag();
   const { setWishlist } = useWishlist();
   const [code, setCode] = useState("");
   const [message, setMessage] = useState("");
-  const subtotal = bag.reduce((total, item) => total + productFor(item.id).price * item.quantity, 0);
-  const estimatedTax = Math.round(subtotal * 0.03);
+  const { subtotal, estimatedTax, total } = getBagTotals(bag);
 
   function updateQuantity(id, amount) {
     setBag((current) => current.map((item) => item.id === id ? { ...item, quantity: Math.max(1, item.quantity + amount) } : item));
@@ -63,7 +55,7 @@ export default function Bag() {
               <div className="space-y-3">
                 {bag.length ? bag.map(({ id, quantity }) => {
                   const product = productFor(id);
-                  const name = typeof id === "string" ? "Heritage Emerald Necklace" : product.name;
+                  const name = bagProductName(id);
                   return (
                     <article key={id} className="flex gap-4 border border-[#e9e3df] bg-white p-3 sm:gap-6 sm:p-5">
                       <img src={photos[`../assets/product-collection/image-${product.image}.jpg`]} alt={name} className="h-28 w-24 shrink-0 object-cover sm:h-36 sm:w-36" />
@@ -108,8 +100,8 @@ export default function Bag() {
                   <div className="flex justify-between gap-4"><dt className="text-[#9b8d85]">Jewellery GST (3% estimate)</dt><dd className="font-medium">{formatPrice(estimatedTax)}</dd></div>
                   <div className="flex justify-between gap-4"><dt className="text-[#9b8d85]">Insured Vault Delivery</dt><dd className="text-right font-medium">To be confirmed</dd></div>
                 </dl>
-                <div className="flex items-center justify-between gap-4 pt-5 text-sm"><span className="text-[#766861]">Estimated Total</span><strong>{formatPrice(subtotal + estimatedTax)}</strong></div>
-                <button type="button" disabled={!bag.length} onClick={() => setMessage("Checkout is not connected yet. No order has been placed.")} className="mt-5 min-h-11 w-full rounded-md bg-[#660033] px-4 text-[10px]! font-medium tracking-[0.12em] text-white hover:bg-[#810e49] disabled:cursor-not-allowed disabled:opacity-50">PROCEED TO BUY &nbsp; →</button>
+                <div className="flex items-center justify-between gap-4 pt-5 text-sm"><span className="text-[#766861]">Estimated Total</span><strong>{formatPrice(total)}</strong></div>
+                <button type="button" disabled={!bag.length} onClick={() => { window.location.hash = "checkout"; }} className="mt-5 min-h-11 w-full rounded-md bg-[#660033] px-4 text-[10px]! font-medium tracking-[0.12em] text-white hover:bg-[#810e49] disabled:cursor-not-allowed disabled:opacity-50">PROCEED TO BUY &nbsp; →</button>
                 <div className="mt-6 space-y-2 border-t border-[#eee4da] pt-5 text-[10px] leading-5 text-[#a1938a]">
                   <p>♧ &nbsp; Shipping and insurance are subject to confirmation.</p>
                   <p>◇ &nbsp; Please confirm hallmarking and certification for each piece.</p>
