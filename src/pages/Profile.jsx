@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import MainLayout from "../layouts/MainLayout";
 import MyOrders from "./MyOrders";
 import ManageAddress from "./ManageAddress";
+import Logout from "./Logout";
 
 const sections = ["Personal Information", "My Orders", "Manage Address", "Payment Method", "Password Manager", "Logout"];
 const labelClass = "block text-[10px] font-medium text-[#403734]";
@@ -9,7 +10,6 @@ const fieldClass = "mt-2 block h-11 w-full rounded-sm border border-[#e9ded5] bg
 const unavailable = {
   "Payment Method": "Payment methods are not connected. Please do not enter payment details.",
   "Password Manager": "Password management is not connected. Please do not enter passwords.",
-  Logout: "Sign-out is not connected. This preview does not have an active account session.",
 };
 
 export default function Profile() {
@@ -17,9 +17,12 @@ export default function Profile() {
   const [details, setDetails] = useState({ name: "", email: "", mobile: "", gender: "" });
   const [address, setAddress] = useState({ name: "", email: "", mobile: "", street: "", city: "", state: "", pin: "" });
   const [message, setMessage] = useState("");
+  const [showLogout, setShowLogout] = useState(() => window.location.hash === "#logout");
+  const logoutButtonRef = useRef(null);
 
   useEffect(() => {
     function syncSection() {
+      setShowLogout(window.location.hash === "#logout");
       if (window.location.hash === "#my-orders") setSection("My Orders");
       if (window.location.hash === "#manage-address") setSection("Manage Address");
       if (window.location.hash === "#profile") setSection("Personal Information");
@@ -37,6 +40,12 @@ export default function Profile() {
   function submitDetails(event) {
     event.preventDefault();
     setMessage("Changes are shown in this preview only. Nothing was saved to an account or sent to a server.");
+  }
+
+  function closeLogout() {
+    setShowLogout(false);
+    logoutButtonRef.current?.focus();
+    if (window.location.hash === "#logout") window.location.hash = "profile";
   }
 
   return (
@@ -58,7 +67,7 @@ export default function Profile() {
             <div className="grid max-w-[1150px] items-start gap-6 md:grid-cols-[280px_minmax(0,1fr)] md:gap-12">
               <nav aria-label="Account sections" className="grid grid-cols-2 gap-2 md:grid-cols-1">
                 {sections.map((item) => (
-                  <button key={item} type="button" aria-pressed={section === item} onClick={() => { setSection(item); setMessage(""); }} className={`min-h-11 border px-4 text-left text-[10px]! font-medium transition-colors ${section === item ? "border-[#660033] bg-[#660033] text-white" : "border-[#e9e3df] bg-white text-[#403734] hover:border-[#660033]"}`}>
+                  <button key={item} ref={item === "Logout" ? logoutButtonRef : null} type="button" aria-pressed={item === "Logout" ? undefined : section === item} aria-haspopup={item === "Logout" ? "dialog" : undefined} onClick={() => { if (item === "Logout") setShowLogout(true); else setSection(item); setMessage(""); }} className={`min-h-11 border px-4 text-left text-[10px]! font-medium transition-colors ${(item === "Logout" ? showLogout : section === item) ? "border-[#660033] bg-[#660033] text-white" : "border-[#e9e3df] bg-white text-[#403734] hover:border-[#660033]"}`}>
                     {item}
                   </button>
                 ))}
@@ -90,13 +99,13 @@ export default function Profile() {
                 <section aria-live="polite" className="min-h-[220px] bg-[#fcf8f2] p-6 sm:p-8">
                   <h2 className="font-['Cormorant_Garamond',serif] text-[30px] leading-tight font-medium text-[#660033]">{section}</h2>
                   <p className="mt-4! max-w-[520px] text-xs leading-6 text-[#8e8179]">{unavailable[section]}</p>
-                  {section === "Logout" && <a href="#sign-in" className="mt-6 inline-flex min-h-11 items-center rounded-md bg-[#660033] px-6 text-xs text-white! hover:bg-[#810e49]">Go to Sign In</a>}
                 </section>
               )}
             </div>
           </div>
         </section>
       </main>
+      {showLogout && <Logout onCancel={closeLogout} />}
     </MainLayout>
   );
 }

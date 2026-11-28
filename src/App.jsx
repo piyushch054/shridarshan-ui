@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
 import HoverProduct from "./pages/HoverProduct";
 import VideoDropzone from "./pages/VideoDropzone";
+import GoldPlan from "./pages/GoldPlan";
 import AboutUs from "./pages/AboutUs";
 import ProductCollection from "./pages/ProductCollection";
 import JewelleryGuide from "./pages/JewelleryGuide";
@@ -26,6 +27,7 @@ function screenFromHash() {
   if (window.location.hash === "#product-detail") return "product";
   if (window.location.hash === "#hover-product") return "hoverProduct";
   if (window.location.hash === "#video-dropzone") return "videoDropzone";
+  if (window.location.hash === "#gold-plan") return "goldPlan";
   if (window.location.hash === "#about-us") return "about";
   if (window.location.hash === "#product-collection") return "collection";
   if (window.location.hash === "#jewellery-guide") return "jewelleryGuide";
@@ -36,7 +38,7 @@ function screenFromHash() {
   if (window.location.hash === "#bag") return "bag";
   if (window.location.hash === "#checkout") return "checkout";
   if (window.location.hash === "#order-confirmation") return "orderConfirmation";
-  if (window.location.hash === "#profile" || window.location.hash === "#my-orders" || window.location.hash === "#manage-address") return "profile";
+  if (window.location.hash === "#profile" || window.location.hash === "#my-orders" || window.location.hash === "#manage-address" || window.location.hash === "#logout") return "profile";
   return "home";
 }
 
@@ -57,7 +59,7 @@ function AppContent() {
   }, []);
 
   useEffect(() => {
-    const titles = { signin: "Sign in", signup: "Create account", product: "Product details", hoverProduct: "Product quick view", videoDropzone: "Video upload preview", about: "About us", collection: "Product collection", jewelleryGuide: "Jewellery guide", services: "Our services", contactUs: "Contact us", gifting: "Gifting", wishlist: "Wishlist", bag: "Shopping bag", checkout: "Checkout", orderConfirmation: "Order confirmation preview", profile: "My account" };
+    const titles = { signin: "Sign in", signup: "Create account", product: "Product details", hoverProduct: "Product quick view", videoDropzone: "Video upload preview", goldPlan: "Gold plan preview", about: "About us", collection: "Product collection", jewelleryGuide: "Jewellery guide", services: "Our services", contactUs: "Contact us", gifting: "Gifting", wishlist: "Wishlist", bag: "Shopping bag", checkout: "Checkout", orderConfirmation: "Order confirmation preview", profile: "My account" };
     document.title = screen === "home" ? "Shridarshan Jewellers" : `Shridarshan Jewellers | ${titles[screen]}`;
   }, [screen]);
 
@@ -80,6 +82,9 @@ function AppContent() {
   }
   if (screen === "videoDropzone") {
     return <VideoDropzone />;
+  }
+  if (screen === "goldPlan") {
+    return <GoldPlan />;
   }
   if (screen === "about") {
     return <AboutUs />;
